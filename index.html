@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fbf7ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141821" media="(prefers-color-scheme: dark)">
+<title>원기둥·원뿔·구 마스터</title>
+<style>
+:root{
+  --paper:#fbf7ee;
+  --paper-2:#fffdf6;
+  --ink:#1d2430;
+  --muted:#6c6a63;
+  --blue:#2b5bd7;
+  --blue-soft:#e7edfd;
+  --red:#d0442c;
+  --red-soft:#fdeae5;
+  --green:#1e7a4c;
+  --green-soft:#e3f5ea;
+  --line:#dcd4c2;
+  --grid:rgba(43,91,215,.085);
+  --shadow:0 1px 0 rgba(29,36,48,.05), 0 8px 20px rgba(29,36,48,.07);
+  --tabbar:#fffdf6;
+  --hl:#ffd84d;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#141821;
+    --paper-2:#1b212c;
+    --ink:#e9e7de;
+    --muted:#9aa0ac;
+    --blue:#84a6ff;
+    --blue-soft:#1e2a43;
+    --red:#ff8a72;
+    --red-soft:#3a211c;
+    --green:#67d59b;
+    --green-soft:#173225;
+    --line:#2b3241;
+    --grid:rgba(140,170,255,.07);
+    --shadow:0 1px 0 rgba(0,0,0,.3), 0 10px 24px rgba(0,0,0,.28);
+    --tabbar:#1b212c;
+    --hl:#8a6a12;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+html{background:var(--paper)}
+body{
+  font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  color:var(--ink);
+  background-color:var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size:22px 22px;
+  background-position:-1px -1px;
+  line-height:1.55;
+  padding-bottom:calc(84px + env(safe-area-inset-bottom));
+  min-height:100vh;
+  overflow-x:hidden;
+}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+header.top{
+  position:sticky;top:0;z-index:20;
+  background:var(--paper);
+  padding:14px 0 8px;border-bottom:1px solid transparent;
+}
+header.top.stuck{border-bottom-color:var(--line)}
+.topline{display:flex;align-items:flex-start;gap:10px}
+.titlebox{min-width:0;flex:1}
+h1{
+  font-family:Jua,"Apple SD Gothic Neo",sans-serif;
+  font-size:23px;line-height:1.2;margin:0;letter-spacing:-.2px;
+}
+h1 .tri{color:var(--blue)}
+.sub{font-size:12px;color:var(--muted);margin-top:4px;letter-spacing:.1px}
+.progress-pill{
+  flex:none;display:flex;flex-direction:column;align-items:center;
+  background:var(--paper-2);border:1px solid var(--line);border-radius:14px;
+  padding:6px 10px;box-shadow:var(--shadow);
+}
+.progress-pill b{font-family:JetBrains Mono,monospace;font-size:15px;line-height:1.1}
+.progress-pill span{font-size:10px;color:var(--muted)}
+
+section.view{display:none;animation:fade .22s ease}
+section.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+.sec{margin:20px 0 0}
+.sechead{display:flex;align-items:baseline;gap:8px;margin:0 0 10px;flex-wrap:wrap}
+.sechead h2{
+  font-family:Jua,sans-serif;font-size:17px;margin:0;letter-spacing:-.1px;
+}
+.sechead .num{
+  font-family:JetBrains Mono,monospace;font-size:11px;color:var(--blue);
+  border:1px solid var(--blue);border-radius:6px;padding:1px 5px;
+}
+.sechead .hint{font-size:11px;color:var(--muted);margin-left:auto}
+
+.card{
+  background:var(--paper-2);border:1px solid var(--line);border-radius:16px;
+  box-shadow:var(--shadow);padding:14px;margin-bottom:12px;min-width:0;
+}
+.shapehead{display:flex;align-items:center;gap:8px;margin-bottom:2px}
+.shapehead b{font-family:Jua,sans-serif;font-size:16px}
+.tag{
+  font-size:10.5px;color:var(--blue);background:var(--blue-soft);
+  border-radius:999px;padding:2px 8px;
+}
+.tag.r{color:var(--red);background:var(--red-soft)}
+
+.figwrap{display:flex;justify-content:center;padding:4px 0 0}
+svg.fig{width:100%;max-width:290px;height:auto;display:block;overflow:visible}
+svg.fig .part{transition:opacity .18s, stroke-width .18s}
+svg.fig.dim .part{opacity:.22}
+svg.fig.dim .part.hl{opacity:1;stroke-width:3}
+svg.fig .lbl{font-family:Pretendard,sans-serif;font-size:10.5px;fill:var(--muted)}
+svg.fig .lbl.hl{fill:var(--ink);font-weight:700}
+svg.fig .frame{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+svg.fig .dash{fill:none;stroke:var(--muted);stroke-width:1.3;stroke-dasharray:5 4}
+svg.fig .faint{fill:none;stroke:var(--muted);stroke-width:1.2;opacity:.45}
+svg.fig .fillpart{fill:var(--blue);fill-opacity:0}
+svg.fig .fillpart.hl{fill-opacity:.16}
+svg.fig .accentline{stroke:var(--red);stroke-width:2;fill:none}
+svg.fig text.unit{font-family:JetBrains Mono,monospace;font-size:10px;fill:var(--blue)}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 8px}
+.chip{
+  font:inherit;font-size:12.5px;color:var(--ink);background:transparent;
+  border:1px solid var(--line);border-radius:999px;padding:5px 11px;cursor:pointer;
+  transition:.15s;
+}
+.chip[aria-pressed="true"]{background:var(--hl);border-color:var(--hl);color:#221c00;font-weight:700}
+@media (prefers-color-scheme:dark){.chip[aria-pressed="true"]{color:#ffe9a8;background:#3a3212;border-color:#5a4c18}}
+.caption{font-size:13px;margin:2px 0 0;color:var(--ink);min-height:2.9em}
+.caption b{color:var(--blue)}
+
+table.cmp{width:100%;border-collapse:collapse;font-size:12px;margin-top:2px}
+table.cmp th,table.cmp td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:center}
+table.cmp th{font-weight:600;color:var(--muted);font-size:11px}
+table.cmp td:first-child,table.cmp th:first-child{text-align:left;font-weight:700}
+
+.rotrow{display:grid;grid-template-columns:1fr;gap:10px}
+.rotcard{display:flex;align-items:center;gap:6px}
+.rotcard svg{width:112px;flex:none;height:auto}
+.rotcard .rt{font-size:12px;min-width:0}
+.rotcard .rt b{display:block;font-size:12.5px}
+.rotcard .rt span{color:var(--muted);font-size:11px}
+
+.formula{
+  background:var(--blue-soft);border:1px dashed var(--blue);border-radius:12px;
+  padding:10px 12px;font-size:12.5px;margin:10px 0 0;
+}
+.formula code{font-family:JetBrains Mono,monospace;font-size:12px;color:var(--ink)}
+.formula div+div{margin-top:4px}
+.checklist{margin:8px 0 0;padding:0;list-style:none;font-size:13px}
+.checklist li{padding:5px 0 5px 22px;position:relative;border-bottom:1px dashed var(--line)}
+.checklist li:last-child{border-bottom:0}
+.checklist li::before{content:"✓";position:absolute;left:4px;color:var(--green);font-weight:700}
+
+/* quiz */
+.qmeta{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted);margin-bottom:8px}
+.qmeta .stage{color:var(--blue);font-weight:700;background:var(--blue-soft);border-radius:999px;padding:2px 9px}
+.qbar{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:14px}
+.qbar i{display:block;height:100%;background:var(--blue);border-radius:99px;transition:width .25s}
+.qtext{font-size:16px;font-weight:600;line-height:1.5;margin:0 0 4px;word-break:keep-all}
+.qfig{display:flex;justify-content:center;margin:6px 0 2px}
+.qfig svg{width:100%;max-width:250px;height:auto}
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.opt{
+  font:inherit;font-size:14.5px;text-align:left;color:var(--ink);
+  background:var(--paper);border:1.5px solid var(--line);border-radius:13px;
+  padding:11px 12px;display:flex;gap:10px;align-items:flex-start;cursor:pointer;
+  transition:.15s;
+}
+.opt .mk{
+  flex:none;width:22px;height:22px;border-radius:7px;border:1px solid var(--line);
+  display:grid;place-items:center;font-family:JetBrains Mono,monospace;font-size:12px;
+  background:var(--paper-2);margin-top:1px;
+}
+.opt.ox{font-size:26px;font-family:Jua,sans-serif;justify-content:center;padding:14px 12px}
+.opt.ox .mk{display:none}
+.opt.ox .txt{flex:0 0 auto}
+.opt .txt{flex:1;min-width:0;word-break:keep-all}
+.opt.sel{border-color:var(--blue);background:var(--blue-soft)}
+.opt.ok{border-color:var(--green);background:var(--green-soft)}
+.opt.no{border-color:var(--red);background:var(--red-soft)}
+.opt:disabled{cursor:default;opacity:1}
+.opt .mark{margin-left:auto;font-weight:700;flex:none}
+.opt.ok .mark{color:var(--green)}
+.opt.no .mark{color:var(--red)}
+
+.fb{
+  margin-top:12px;border-radius:14px;padding:12px;font-size:13px;
+  border:1px solid var(--line);background:var(--paper);
+}
+.fb .verdict{font-weight:800;font-size:13.5px;display:flex;align-items:center;gap:6px;margin-bottom:5px}
+.fb.ok{border-color:var(--green);background:var(--green-soft)}
+.fb.ok .verdict{color:var(--green)}
+.fb.no{border-color:var(--red);background:var(--red-soft)}
+.fb.no .verdict{color:var(--red)}
+.fb .why{color:var(--ink);line-height:1.6;word-break:keep-all}
+.fb .calc{
+  font-family:JetBrains Mono,monospace;font-size:12px;color:var(--blue);
+  display:block;margin-top:6px;word-break:break-all;
+}
+.btn{
+  font:inherit;font-weight:700;font-size:14.5px;border-radius:13px;border:1.5px solid var(--ink);
+  background:var(--ink);color:var(--paper-2);padding:12px 16px;width:100%;cursor:pointer;
+  margin-top:14px;
+}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:disabled{opacity:.35}
+.qhint{font-size:12px;color:var(--muted);text-align:center;margin:14px 0 0}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row2 .btn{margin-top:0;font-size:13.5px;padding:12px 8px;word-break:keep-all}
+
+/* score */
+.scorebox{text-align:center;padding:8px 0 2px}
+.scorebig{font-family:JetBrains Mono,monospace;font-size:46px;line-height:1.1;font-weight:700}
+.scorebig small{font-size:16px;color:var(--muted)}
+.scoreline{font-size:13px;color:var(--muted);margin-top:4px}
+.stampline{display:flex;justify-content:center;gap:3px;margin:14px 0 2px;flex-wrap:wrap}
+.stamp{width:20px;height:20px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:10px;color:var(--muted)}
+.stamp.ok{background:var(--green-soft);border-color:var(--green);color:var(--green)}
+.stamp.no{background:var(--red-soft);border-color:var(--red);color:var(--red)}
+
+.wrongitem{border-bottom:1px dashed var(--line);padding:10px 0;font-size:13px}
+.wrongitem:last-child{border-bottom:0}
+.wrongitem .wq{font-weight:600;word-break:keep-all}
+.wrongitem .wa{color:var(--muted);font-size:12px;margin-top:3px}
+.wrongitem .wa b{color:var(--green)}
+.wrongitem .wa s{color:var(--red);text-decoration-color:var(--red)}
+.empty{text-align:center;color:var(--muted);font-size:13px;padding:26px 8px}
+.empty .big{font-size:30px;display:block;margin-bottom:6px}
+
+/* bottom tabs */
+nav.tabs{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;
+  background:var(--tabbar);border-top:1px solid var(--line);
+  padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+  display:flex;justify-content:center;gap:4px;
+  box-shadow:0 -6px 20px rgba(0,0,0,.05);
+}
+nav.tabs button{
+  font:inherit;font-size:11.5px;color:var(--muted);background:none;border:0;
+  padding:5px 14px;border-radius:12px;cursor:pointer;display:flex;flex-direction:column;
+  align-items:center;gap:2px;min-width:70px;
+}
+nav.tabs button .ic{font-size:18px;line-height:1}
+nav.tabs button[aria-selected="true"]{color:var(--ink);background:var(--blue-soft);font-weight:700}
+nav.tabs .dot{
+  width:6px;height:6px;border-radius:50%;background:var(--red);margin-top:1px;visibility:hidden
+}
+nav.tabs button[aria-selected="true"] .dot{visibility:visible}
+
+/* quick start */
+.card.quick{margin-bottom:0;display:grid;gap:11px}
+.quickhead{display:flex;flex-direction:column;gap:10px}
+.quickhead .qt{min-width:0}
+.quickhead .qt b{font-family:Jua,sans-serif;font-size:16.5px;display:block;line-height:1.25}
+.quickhead .qt span{font-size:11.5px;color:var(--muted)}
+.quickhead .btn{width:100%;flex:none;margin:0;padding:12px 10px;font-size:14px;white-space:nowrap}
+.kf{list-style:none;margin:10px 0 0;padding:0;font-size:12.5px;line-height:1.5}
+.kf li{display:flex;gap:7px;padding:5px 0;border-top:1px dashed var(--line)}
+.kf li:first-child{border-top:0;padding-top:0}
+.kf li span{flex:none;width:42px;color:var(--muted);font-size:11px;padding-top:2px}
+.kf li em{font-style:normal;min-width:0;word-break:keep-all}
+.kf li em b{color:var(--blue)}
+.formula .fhead{margin-top:11px;font-weight:800;font-size:11.5px;color:var(--blue);letter-spacing:.4px}
+.formula .fhead:first-child{margin-top:0}
+.traps{margin:0;padding:0;list-style:none;font-size:13px}
+.traps li{position:relative;padding:10px 0 10px 30px;border-top:1px dashed var(--line);word-break:keep-all}
+.traps li:first-child{border-top:0;padding-top:2px}
+.traps .n{position:absolute;left:0;top:10px;width:20px;height:20px;border-radius:50%;background:var(--red-soft);color:var(--red);font-family:JetBrains Mono,monospace;font-size:11px;font-weight:700;display:grid;place-items:center}
+.traps li:first-child .n{top:2px}
+.goto{margin-top:12px}
+.stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:6px}
+.stagechip{display:flex;align-items:center;gap:6px;min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:11px;padding:6px 8px;font-size:11.5px}
+.stagechip i{flex:none;width:17px;height:17px;border-radius:6px;background:var(--blue-soft);color:var(--blue);font-style:normal;font-family:JetBrains Mono,monospace;font-size:10px;display:grid;place-items:center}
+.stagechip span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stagechip b{flex:none;margin-left:auto;font-family:JetBrains Mono,monospace;font-size:10.5px;color:var(--muted);font-weight:600}
+.stagechip.done b{color:var(--green)}
+
+/* wide */
+@media (min-width:760px){
+  .wrap{max-width:960px;padding:0 24px}
+  h1{font-size:27px}
+  .concept-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:start}
+  .concept-grid .card{margin-bottom:0;height:100%}
+  .rotrow{grid-template-columns:repeat(3,1fr)}
+  .rotcard{flex-direction:column;text-align:center;align-items:center}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  #view-quiz .card{max-width:720px;margin-left:auto;margin-right:auto}
+  .qtext{font-size:17px}
+  nav.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;border:1px solid var(--line);border-radius:16px;width:auto;padding:6px;box-shadow:var(--shadow)}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap topline">
+    <div class="titlebox">
+      <h1>원기둥<span class="tri">·</span>원뿔<span class="tri">·</span>구 마스터</h1>
+      <div class="sub">6학년 2학기 6단원 · 시험 대비 17문항</div>
+    </div>
+    <div class="progress-pill" aria-label="푼 문제 수">
+      <b id="pillCount">0/17</b>
+      <span>푼 문제</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ============ 개념 ============ -->
+<section class="view on" id="view-concept">
+  <div class="card quick" style="margin-top:16px">
+    <div class="quickhead">
+      <div class="qt"><b>개념 3분 정리 + 17문항</b><span>OX → 객관식 → 전개도 계산 → 시험 빈출 응용</span></div>
+      <button class="btn" id="goQuizTop">✏️ 문제 풀러 가기 (17문항)</button>
+    </div>
+    <div class="stages" id="stageStrip"></div>
+  </div>
+  <div class="sec">
+    <div class="sechead"><span class="num">01</span><h2>세 도형 한눈에</h2><span class="hint">부품을 눌러 보세요</span></div>
+    <div class="concept-grid">
+
+      <div class="card">
+        <div class="shapehead"><b>원기둥</b><span class="tag">밑면 2 · 옆면 1</span></div>
+        <div class="figwrap"><div data-fig="cyl"></div></div>
+        <div class="chips" data-chips="cyl">
+          <button class="chip" data-part="base" aria-pressed="false">밑면</button>
+          <button class="chip" data-part="side" aria-pressed="false">옆면</button>
+          <button class="chip" data-part="height" aria-pressed="false">높이</button>
+        </div>
+        <p class="caption" data-cap="cyl">부품을 눌러 무엇인지 확인해 보세요.</p>
+        <ul class="kf">
+          <li><span>밑면</span><em>서로 <b>합동</b>인 원 2개</em></li>
+          <li><span>옆면</span><em>직사각형 1개</em></li>
+          <li><span>전개도</span><em>가로 = <b>밑면의 둘레</b>, 세로 = 높이</em></li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="shapehead"><b>원뿔</b><span class="tag">밑면 1 · 꼭짓점 1</span></div>
+        <div class="figwrap"><div data-fig="cone"></div></div>
+        <div class="chips" data-chips="cone">
+          <button class="chip" data-part="base" aria-pressed="false">밑면</button>
+          <button class="chip" data-part="side" aria-pressed="false">옆면</button>
+          <button class="chip" data-part="slant" aria-pressed="false">모선</button>
+          <button class="chip" data-part="height" aria-pressed="false">높이</button>
+          <button class="chip" data-part="vertex" aria-pressed="false">꼭짓점</button>
+        </div>
+        <p class="caption" data-cap="cone">부품을 눌러 무엇인지 확인해 보세요.</p>
+        <ul class="kf">
+          <li><span>밑면</span><em>원 1개 · 꼭짓점 1개</em></li>
+          <li><span>옆면</span><em>부채꼴 1개</em></li>
+          <li><span>길이</span><em><b>높이 &lt; 모선</b> (같지 않아요)</em></li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="shapehead"><b>구</b><span class="tag r">밑면 0 · 꼭짓점 0</span></div>
+        <div class="figwrap"><div data-fig="sphere"></div></div>
+        <div class="chips" data-chips="sphere">
+          <button class="chip" data-part="radius" aria-pressed="false">반지름</button>
+          <button class="chip" data-part="diameter" aria-pressed="false">지름</button>
+          <button class="chip" data-part="section" aria-pressed="false">단면</button>
+        </div>
+        <p class="caption" data-cap="sphere">부품을 눌러 무엇인지 확인해 보세요.</p>
+        <ul class="kf">
+          <li><span>구성</span><em>밑면·꼭짓점·모서리 <b>모두 없음</b></em></li>
+          <li><span>단면</span><em>어느 방향으로 잘라도 <b>원</b></em></li>
+          <li><span>지름</span><em>반지름 × 2</em></li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sechead"><span class="num">02</span><h2>세 도형 비교표</h2><span class="hint">헷갈리는 칸만 보기</span></div>
+    <div class="card">
+      <table class="cmp">
+        <thead><tr><th>도형</th><th>밑면</th><th>옆면</th><th>꼭짓점</th><th>모서리</th></tr></thead>
+        <tbody>
+          <tr><td>원기둥</td><td>원 2개</td><td>직사각형</td><td>없음</td><td>없음</td></tr>
+          <tr><td>원뿔</td><td>원 1개</td><td>부채꼴</td><td>1개</td><td>없음</td></tr>
+          <tr><td>구</td><td>없음</td><td>없음</td><td>없음</td><td>없음</td></tr>
+        </tbody>
+      </table>
+      <p style="margin:9px 0 0;font-size:12px;color:var(--muted);word-break:keep-all">원기둥의 밑면 2개는 서로 <b>합동</b>이에요. 단면은 다음 절에서 확인!</p>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sechead"><span class="num">03</span><h2>돌리면 생기는 도형</h2><span class="hint">회전체</span></div>
+    <div class="card">
+      <div class="rotrow">
+        <div class="rotcard"><div data-fig="rotRect"></div><div class="rt"><b>직사각형 1회전</b><span>한 변을 축으로 → 원기둥</span></div></div>
+        <div class="rotcard"><div data-fig="rotTri"></div><div class="rt"><b>직각삼각형 1회전</b><span>높이를 축으로 → 원뿔</span></div></div>
+        <div class="rotcard"><div data-fig="rotHalf"></div><div class="rt"><b>반원 1회전</b><span>지름을 축으로 → 구</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sechead"><span class="num">04</span><h2>잘라서 보는 단면</h2><span class="hint">자르는 방향이 중요</span></div>
+    <div class="two">
+      <div class="card"><div class="shapehead"><b>원기둥 · 밑면과 평행</b></div><div data-fig="secCylPara"></div><p class="caption">밑면과 <b>합동인 원</b>이 나와요. 어느 높이에서 잘라도 같은 크기!</p></div>
+      <div class="card"><div class="shapehead"><b>원기둥 · 축을 지나게</b></div><div data-fig="secCylVert"></div><p class="caption"><b>직사각형</b>이 나와요. 가로는 지름, 세로는 높이.</p></div>
+      <div class="card"><div class="shapehead"><b>원뿔 · 꼭짓점과 지름</b></div><div data-fig="secCone"></div><p class="caption"><b>이등변삼각형</b>이 나와요. 밑변은 지름, 높이는 원뿔의 높이.</p></div>
+      <div class="card"><div class="shapehead"><b>구 · 어느 방향이든</b></div><div data-fig="secSphere"></div><p class="caption">어디를 잘라도 <b>원</b>. 중심을 지나면 가장 큰 원!</p></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sechead"><span class="num">05</span><h2>전개도와 공식</h2><span class="hint">가로가 둘레, 세로가 높이</span></div>
+    <div class="two">
+      <div class="card">
+        <div class="shapehead"><b>원기둥 전개도</b></div>
+        <div data-fig="netCyl"></div>
+        <p class="caption">직사각형의 <b>가로 = 밑면의 둘레</b>, <b>세로 = 높이</b>. 원 2개는 서로 합동이에요.</p>
+      </div>
+      <div class="card">
+        <div class="shapehead"><b>원뿔 전개도</b></div>
+        <div data-fig="netCone"></div>
+        <p class="caption">부채꼴의 <b>호의 길이 = 밑면의 둘레</b>, 부채꼴의 <b>반지름 = 모선</b>.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="formula">
+        <div class="fhead">원기둥</div>
+        <div>밑면의 둘레 = <code>2 × 3.14 × 반지름</code></div>
+        <div>옆넓이 = <code>밑면의 둘레 × 높이</code></div>
+        <div>겉넓이 = <code>밑넓이 × 2 + 옆넓이</code></div>
+        <div class="fhead">원뿔</div>
+        <div>부채꼴의 호 = <code>밑면의 둘레</code></div>
+        <div>부채꼴의 반지름 = <code>모선</code></div>
+        <div class="fhead">구</div>
+        <div>단면 = <code>어느 방향에서나 원</code></div>
+        <div class="fhead">공통</div>
+        <div>원의 넓이 = <code>3.14 × 반지름 × 반지름</code></div>
+        <div>반지름 역산 = <code>둘레 ÷ (2 × 3.14)</code></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sechead"><span class="num">06</span><h2>자주 틀리는 함정 3</h2><span class="hint">시험 전날 여기만</span></div>
+    <div class="card">
+      <ul class="traps">
+        <li><span class="n">1</span><b>원뿔의 높이 ≠ 모선.</b> 높이는 꼭짓점에서 밑면에 수직으로 내린 선분이라 모선보다 짧아요. 돌리기 문제에서는 <b>축이 된 변이 높이</b>, 축과 수직인 변이 반지름, 빗변이 모선입니다.</li>
+        <li><span class="n">2</span><b>겉넓이는 밑넓이 2개 + 옆넓이.</b> 밑면을 하나만 더하면 오답(반지름 2 · 높이 5에서 75.36cm²), 옆넓이만 구해도 오답(62.8cm²). 정답은 87.92cm².</li>
+        <li><span class="n">3</span><b>전개도 가로는 밑면의 둘레.</b> 가로가 37.68cm이면 반지름은 37.68 ÷ 2 ÷ 3.14 = 6cm. 3.14로 한 번만 나눈 12cm는 반지름이 아니라 지름이에요.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sechead"><span class="num">07</span><h2>시험 전 1분 체크</h2></div>
+    <div class="card">
+      <ul class="checklist">
+        <li>원기둥 밑면 2개는 <b>합동</b>, 원뿔 밑면은 1개</li>
+        <li>구는 밑면·꼭짓점·모서리가 <b>모두 없음</b></li>
+        <li>단면 문제는 “<b>어느 방향으로 자르는지</b>” 먼저 확인</li>
+        <li>원기둥 밑면과 평행하게 자르면 <b>합동인 원</b>, 축을 지나게 자르면 <b>직사각형</b></li>
+        <li>원뿔을 꼭짓점과 지름으로 자르면 <b>이등변삼각형</b>, 구는 <b>어디를 잘라도 원</b></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="card goto">
+      <div style="font-size:12.5px;color:var(--muted);margin-bottom:10px">개념 다 봤으면 바로 풀어 보세요</div>
+      <button class="btn" id="goQuizBottom" style="margin-top:0">✏️ 문제 풀러 가기 (17문항)</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 문제 ============ -->
+<section class="view" id="view-quiz">
+  <div class="card" id="quizCard" style="margin-top:16px"></div>
+</section>
+
+<!-- ============ 오답 ============ -->
+<section class="view" id="view-wrong">
+  <div class="sec">
+    <div class="sechead"><span class="num">!</span><h2>오답 노트</h2><span class="hint" id="wrongHint"></span></div>
+    <div class="card" id="wrongCard"></div>
+  </div>
+  <div class="sec">
+    <div class="card" id="resetCard"></div>
+  </div>
+</section>
+
+</main>
+
+<nav class="tabs" role="tablist" aria-label="화면">
+  <button role="tab" aria-selected="true" data-tab="concept"><span class="ic">📐</span>개념</button>
+  <button role="tab" aria-selected="false" data-tab="quiz"><span class="ic">✏️</span>문제</button>
+  <button role="tab" aria-selected="false" data-tab="wrong"><span class="ic">🔴</span>오답</button>
+</nav>
+
+<script>
+/* ---------------- 도형 그림 ---------------- */
+const S = {
+  cyl: `<svg class="fig" viewBox="0 0 260 170" aria-label="원기둥">
+    <path class="part fillpart" data-part="side" d="M58 42 L182 42 L182 126 A62 20 0 0 1 58 126 Z"/>
+    <ellipse class="part frame" data-part="base" cx="120" cy="42" rx="62" ry="20"/>
+    <ellipse class="part frame" data-part="base" cx="120" cy="126" rx="62" ry="20"/>
+    <line class="part frame" data-part="side" x1="58" y1="42" x2="58" y2="126"/>
+    <line class="part frame" data-part="side" x1="182" y1="42" x2="182" y2="126"/>
+    <line class="part dash" data-part="height" x1="211" y1="42" x2="211" y2="126"/>
+    <line class="part frame" data-part="height" x1="205" y1="42" x2="217" y2="42"/>
+    <line class="part frame" data-part="height" x1="205" y1="126" x2="217" y2="126"/>
+    <text class="lbl" x="220" y="88">높이</text>
+  </svg>`,
+  cone: `<svg class="fig" viewBox="0 0 260 170" aria-label="원뿔">
+    <path class="part fillpart" data-part="side" d="M120 26 L58 128 A62 20 0 0 0 182 128 Z"/>
+    <path class="part frame" data-part="slant" d="M120 26 L58 128"/>
+    <path class="part frame" data-part="slant" d="M120 26 L182 128"/>
+    <ellipse class="part frame" data-part="base" cx="120" cy="128" rx="62" ry="20"/>
+    <line class="part dash" data-part="height" x1="120" y1="26" x2="120" y2="128"/>
+    <circle class="part" data-part="vertex" cx="120" cy="26" r="4.5" fill="currentColor"/>
+    <text class="lbl" x="40" y="86">모선</text>
+    <text class="lbl" x="127" y="100">높이</text>
+    <text class="lbl" x="104" y="16">꼭짓점</text>
+  </svg>`,
+  sphere: `<svg class="fig" viewBox="0 0 260 170" aria-label="구">
+    <circle class="part frame" data-part="radius" cx="120" cy="82" r="58"/>
+    <line class="part accentline" data-part="radius" x1="120" y1="82" x2="178" y2="82"/>
+    <circle class="part" data-part="radius" cx="120" cy="82" r="3" fill="currentColor"/>
+    <line class="part dash" data-part="diameter" x1="62" y1="82" x2="178" y2="82" stroke-dasharray="0"/>
+    <ellipse class="part dash" data-part="section" cx="120" cy="82" rx="20" ry="58"/>
+    <text class="lbl" x="146" y="76">반지름</text>
+    <text class="lbl" x="88" y="100">지름</text>
+    <text class="lbl" x="138" y="38">단면</text>
+  </svg>`,
+  rotRect: `<svg class="fig" viewBox="0 0 220 150" aria-label="직사각형을 돌려 원기둥">
+    <line class="dash" x1="110" y1="14" x2="110" y2="136"/>
+    <ellipse class="faint" cx="110" cy="40" rx="58" ry="15"/>
+    <ellipse class="faint" cx="110" cy="110" rx="58" ry="15"/>
+    <line class="faint" x1="52" y1="40" x2="52" y2="110"/>
+    <line class="faint" x1="168" y1="40" x2="168" y2="110"/>
+    <rect x="110" y="40" width="58" height="70" fill="var(--blue)" fill-opacity=".16" stroke="var(--blue)" stroke-width="1.8"/>
+    <path class="dash" d="M174 44 A56 42 0 0 1 174 112" stroke="var(--red)" opacity=".7"/>
+    <path d="M174 112 l-5 -2 l3 -5" stroke="var(--red)" stroke-width="1.6" fill="none" opacity=".8"/>
+    <text class="unit" x="120" y="148">축</text>
+  </svg>`,
+  rotTri: `<svg class="fig" viewBox="0 0 220 150" aria-label="직각삼각형을 돌려 원뿔">
+    <line class="dash" x1="110" y1="14" x2="110" y2="136"/>
+    <ellipse class="faint" cx="110" cy="112" rx="56" ry="14"/>
+    <line class="faint" x1="110" y1="36" x2="54" y2="112"/>
+    <line class="faint" x1="110" y1="36" x2="166" y2="112"/>
+    <path d="M110 36 L110 112 L166 112 Z" fill="var(--blue)" fill-opacity=".16" stroke="var(--blue)" stroke-width="1.8"/>
+    <path class="dash" d="M156 52 A52 52 0 0 1 172 96" stroke="var(--red)" opacity=".7"/>
+    <path d="M172 96 l-5 1 l1 -6" stroke="var(--red)" stroke-width="1.6" fill="none" opacity=".8"/>
+    <text class="unit" x="120" y="148">축</text>
+  </svg>`,
+  rotHalf: `<svg class="fig" viewBox="0 0 220 150" aria-label="반원을 돌려 구">
+    <line class="dash" x1="110" y1="14" x2="110" y2="136"/>
+    <circle class="faint" cx="110" cy="75" r="58"/>
+    <path d="M110 17 A58 58 0 0 1 110 133 Z" fill="var(--blue)" fill-opacity=".16" stroke="var(--blue)" stroke-width="1.8"/>
+    <path class="dash" d="M150 24 A60 52 0 0 1 168 96" stroke="var(--red)" opacity=".7"/>
+    <path d="M168 96 l-5 1 l1 -6" stroke="var(--red)" stroke-width="1.6" fill="none" opacity=".8"/>
+    <text class="unit" x="120" y="148">축</text>
+  </svg>`,
+  secCylPara: `<svg class="fig" viewBox="0 0 260 170" aria-label="원기둥을 밑면과 평행하게 자른 단면">
+    <ellipse class="frame" cx="120" cy="38" rx="60" ry="18"/>
+    <line class="frame" x1="60" y1="38" x2="60" y2="124"/>
+    <line class="frame" x1="180" y1="38" x2="180" y2="124"/>
+    <path class="frame" d="M60 124 A60 18 0 0 0 180 124"/>
+    <ellipse cx="120" cy="84" rx="60" ry="18" fill="var(--red)" fill-opacity=".2" stroke="var(--red)" stroke-width="2.2"/>
+    <line class="dash" x1="30" y1="84" x2="210" y2="84"/>
+    <text class="lbl" x="196" y="80">자르는 면</text>
+  </svg>`,
+  secCylVert: `<svg class="fig" viewBox="0 0 260 170" aria-label="원기둥을 축을 지나게 자른 단면">
+    <ellipse class="frame" cx="120" cy="38" rx="60" ry="18"/>
+    <line class="frame" x1="60" y1="38" x2="60" y2="124"/>
+    <line class="frame" x1="180" y1="38" x2="180" y2="124"/>
+    <path class="frame" d="M60 124 A60 18 0 0 0 180 124"/>
+    <rect x="60" y="38" width="120" height="86" fill="var(--red)" fill-opacity=".2" stroke="var(--red)" stroke-width="2.2"/>
+    <line class="dash" x1="120" y1="18" x2="120" y2="144"/>
+  </svg>`,
+  secCone: `<svg class="fig" viewBox="0 0 260 170" aria-label="원뿔을 꼭짓점과 지름으로 자른 단면">
+    <path class="frame" d="M120 26 L60 128"/>
+    <path class="frame" d="M120 26 L180 128"/>
+    <ellipse class="frame" cx="120" cy="128" rx="60" ry="18"/>
+    <path d="M120 26 L60 128 A60 18 0 0 0 180 128 Z" fill="var(--red)" fill-opacity=".18" stroke="var(--red)" stroke-width="2.2"/>
+    <line class="dash" x1="120" y1="26" x2="120" y2="128"/>
+    <text class="lbl" x="124" y="90">높이</text>
+  </svg>`,
+  secSphere: `<svg class="fig" viewBox="0 0 260 170" aria-label="구를 자른 단면">
+    <circle class="frame" cx="120" cy="82" r="56"/>
+    <ellipse cx="120" cy="82" rx="24" ry="56" fill="var(--red)" fill-opacity=".22" stroke="var(--red)" stroke-width="2.2"/>
+    <line class="dash" x1="120" y1="14" x2="120" y2="150"/>
+    <text class="lbl" x="150" y="46">단면 = 원</text>
+  </svg>`,
+  netCyl: `<svg class="fig" viewBox="0 0 260 250" aria-label="원기둥 전개도">
+    <line class="dash" x1="44" y1="24" x2="194" y2="24"/>
+    <line class="frame" x1="44" y1="19" x2="44" y2="29"/>
+    <line class="frame" x1="194" y1="19" x2="194" y2="29"/>
+    <text class="lbl" x="119" y="15" text-anchor="middle">가로 = 밑면의 둘레</text>
+    <circle cx="119" cy="56" r="30" fill="none" stroke="var(--ink)" stroke-width="1.8"/>
+    <rect x="44" y="90" width="150" height="64" fill="var(--blue)" fill-opacity=".12" stroke="var(--ink)" stroke-width="1.8"/>
+    <text class="unit" x="52" y="126">옆면(직사각형)</text>
+    <circle cx="119" cy="188" r="30" fill="none" stroke="var(--ink)" stroke-width="1.8"/>
+    <line class="dash" x1="210" y1="90" x2="210" y2="154"/>
+    <line class="frame" x1="205" y1="90" x2="215" y2="90"/>
+    <line class="frame" x1="205" y1="154" x2="215" y2="154"/>
+    <text class="lbl" x="219" y="126">세로</text>
+  </svg>`,
+  netCone: `<svg class="fig" viewBox="0 0 260 220" aria-label="원뿔 전개도">
+    <path d="M130 30 L76 75 A70 70 0 0 0 184 75 Z" fill="var(--blue)" fill-opacity=".12" stroke="var(--ink)" stroke-width="1.8"/>
+    <text class="lbl" x="66" y="48">모선</text>
+    <text class="lbl" x="82" y="117">호 = 밑면의 둘레</text>
+    <circle cx="130" cy="152" r="26" fill="none" stroke="var(--ink)" stroke-width="1.8"/>
+    <text class="unit" x="108" y="196">밑면(원)</text>
+  </svg>`
+};
+
+document.querySelectorAll('[data-fig]').forEach(el=>{
+  el.innerHTML = S[el.dataset.fig] || '';
+});
+
+/* ---------------- 개념 부품 설명 ---------------- */
+const CAP = {
+  cyl: {base:'<b>밑면</b> — 서로 합동인 원 2개가 위아래에 있어요.',
+        side:'<b>옆면</b> — 직사각형을 둥글게 말아 만든 면 1개.',
+        height:'<b>높이</b> — 두 밑면 사이의 거리예요.'},
+  cone: {base:'<b>밑면</b> — 원 1개. 원뿔은 이 위에 서 있어요.',
+        side:'<b>옆면</b> — 부채꼴 1개를 말아 만든 면.',
+        slant:'<b>모선</b> — 꼭짓점과 밑면의 둘레를 잇는 선분. 길이가 모두 같아요.',
+        height:'<b>높이</b> — 꼭짓점에서 밑면에 수직인 선분. 모선보다 짧아요.',
+        vertex:'<b>꼭짓점</b> — 뾰족한 점 1개.'},
+  sphere: {radius:'<b>반지름</b> — 중심에서 표면까지의 거리.',
+        diameter:'<b>지름</b> — 중심을 지나 표면에서 표면까지. 지름 = 반지름 × 2.',
+        section:'<b>단면</b> — 어느 방향으로 잘라도 원이에요.'}
+};
+document.querySelectorAll('[data-chips]').forEach(box=>{
+  const shape = box.dataset.chips;
+  const svg = box.closest('.card').querySelector('svg.fig');
+  const cap = box.closest('.card').querySelector('[data-cap]');
+  box.addEventListener('click', e=>{
+    const b = e.target.closest('.chip'); if(!b) return;
+    const part = b.dataset.part;
+    const on = b.getAttribute('aria-pressed') === 'true';
+    box.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed','false'));
+    svg.classList.remove('dim');
+    svg.querySelectorAll('.part').forEach(p=>p.classList.remove('hl'));
+    if(on){ cap.innerHTML = '부품을 눌러 무엇인지 확인해 보세요.'; return; }
+    b.setAttribute('aria-pressed','true');
+    svg.classList.add('dim');
+    svg.querySelectorAll('.part[data-part="'+part+'"]').forEach(p=>p.classList.add('hl'));
+    cap.innerHTML = CAP[shape][part] || '';
+  });
+});
+
+/* ---------------- 문제 데이터 ---------------- */
+const QS = [
+  {id:'ox1', stage:'1단계 · 개념 OX', type:'ox', q:'원기둥의 밑면은 서로 합동인 원 2개이고, 옆면을 펼치면 직사각형이 됩니다.', a:0,
+   why:'밑면 두 개는 크기가 같은 원이고, 옆면은 직사각형을 말아 만든 면이라 펼치면 직사각형이 됩니다.'},
+  {id:'ox2', stage:'1단계 · 개념 OX', type:'ox', q:'원뿔의 옆면은 직사각형입니다.', a:1,
+   why:'원뿔의 옆면은 부채꼴이에요. 직사각형은 원기둥의 옆면을 펼친 모양입니다.', fig:'cone'},
+  {id:'ox3', stage:'1단계 · 개념 OX', type:'ox', q:'원뿔의 높이와 모선의 길이는 항상 같습니다.', a:1,
+   why:'높이는 꼭짓점에서 밑면에 수직으로 내린 선분이라 모선보다 짧아요. 모선은 옆면을 따라 비스듬히 내려갑니다.', fig:'cone'},
+  {id:'ox4', stage:'1단계 · 개념 OX', type:'ox', q:'구는 밑면도 꼭짓점도 없습니다.', a:0,
+   why:'구는 어느 쪽에서 봐도 원이고 평평한 면이 없어요. 그래서 밑면·꼭짓점·모서리가 모두 없습니다.', fig:'sphere'},
+  {id:'ox5', stage:'1단계 · 개념 OX', type:'ox', q:'원기둥의 전개도에서 직사각형의 세로는 밑면의 둘레와 같습니다.', a:1,
+   why:'가로가 밑면의 둘레, 세로가 높이예요. 밑면의 둘레는 직사각형의 가로에 해당합니다.', fig:'netCyl'},
+
+  {id:'mc1', stage:'2단계 · 객관식', type:'mc', q:'직사각형을 한 변을 축으로 하여 한 바퀴 돌릴 때 생기는 입체도형은?', a:0,
+   opts:['원기둥','원뿔','구','삼각기둥'],
+   why:'직사각형을 한 변을 축으로 돌리면 그 변이 축이 되고, 반대쪽 변이 원을 그리며 원기둥이 됩니다.', fig:'rotRect'},
+  {id:'mc2', stage:'2단계 · 객관식', type:'mc', q:'원뿔을 꼭짓점과 밑면의 지름을 지나는 평면으로 자를 때 단면의 모양은?', a:2,
+   opts:['원','직사각형','이등변삼각형','사다리꼴'],
+   why:'꼭짓점에서 밑면의 지름 양 끝으로 내려가므로 두 변의 길이가 같은 이등변삼각형이 나옵니다.', fig:'secCone'},
+  {id:'mc3', stage:'2단계 · 객관식', type:'mc', q:'원기둥을 밑면에 평행한 평면으로 자를 때 단면의 모양은?', a:1,
+   opts:['직사각형','밑면과 합동인 원','타원','삼각형'],
+   why:'밑면과 나란히 자르면 잘린 면은 밑면과 똑같은 원이에요. 어느 높이에서 잘라도 같습니다.', fig:'secCylPara'},
+  {id:'mc4', stage:'2단계 · 객관식', type:'mc', q:'구를 자르는 방향을 바꾸어도 단면의 모양은?', a:0,
+   opts:['항상 원','항상 타원','항상 직사각형','방향마다 달라짐'],
+   why:'구는 어느 방향으로 잘라도 단면이 원입니다. 중심을 지나게 자르면 가장 큰 원이 나와요.', fig:'secSphere'},
+
+  {id:'ca1', stage:'3단계 · 전개도 계산', type:'mc', q:'밑면의 반지름이 3cm, 높이가 8cm인 원기둥이 있어요. 전개도에서 직사각형의 가로는 몇 cm일까요? (원주율 3.14)', a:1,
+   opts:['9.42cm','18.84cm','24cm','150.72cm'],
+   why:'직사각형의 가로는 밑면의 둘레예요. 2 × 3.14 × 3 = 18.84cm 입니다.',
+   calc:'2 × 3.14 × 3 = 18.84', fig:'netCyl'},
+  {id:'ca2', stage:'3단계 · 전개도 계산', type:'mc', q:'위 원기둥(반지름 3cm, 높이 8cm)의 옆넓이는 몇 cm²일까요?', a:1,
+   opts:['75.36cm²','150.72cm²','207.24cm²','301.44cm²'],
+   why:'옆넓이 = 밑면의 둘레 × 높이 = 18.84 × 8 = 150.72cm² 입니다.',
+   calc:'18.84 × 8 = 150.72'},
+  {id:'ca3', stage:'3단계 · 전개도 계산', type:'mc', q:'밑면의 반지름이 4cm인 원뿔의 전개도에서 부채꼴의 호의 길이는 몇 cm일까요?', a:1,
+   opts:['12.56cm','25.12cm','50.24cm','100.48cm'],
+   why:'부채꼴의 호의 길이는 밑면의 둘레와 같아요. 2 × 3.14 × 4 = 25.12cm 입니다.',
+   calc:'2 × 3.14 × 4 = 25.12', fig:'netCone'},
+  {id:'ca4', stage:'3단계 · 전개도 계산', type:'mc', q:'반지름이 5cm인 구를 중심을 지나는 평면으로 자를 때, 단면인 원의 넓이는 몇 cm²일까요?', a:1,
+   opts:['31.4cm²','78.5cm²','157cm²','314cm²'],
+   why:'중심을 지나는 단면은 반지름이 구의 반지름과 같은 가장 큰 원이에요. 3.14 × 5 × 5 = 78.5cm² 입니다.',
+   calc:'3.14 × 5 × 5 = 78.5', fig:'secSphere'},
+
+  {id:'ap1', stage:'4단계 · 시험 빈출 응용', type:'mc',
+   q:'세 변의 길이가 6cm, 8cm, 10cm인 직각삼각형을 길이가 8cm인 변을 축으로 하여 한 바퀴 돌렸어요. 생기는 원뿔의 밑면의 반지름, 높이, 모선은 각각 몇 cm일까요?', a:0,
+   opts:['반지름 6cm, 높이 8cm, 모선 10cm','반지름 8cm, 높이 6cm, 모선 10cm','반지름 6cm, 높이 10cm, 모선 8cm','반지름 10cm, 높이 8cm, 모선 6cm'],
+   why:'축이 된 8cm 변은 제자리에 그대로 있으면서 원뿔의 <b>높이</b>가 되고, 축과 수직인 6cm 변이 빙글 돌며 밑면을 그려 <b>반지름</b>이 됩니다. 빗변 10cm는 꼭짓점에서 밑면의 둘레까지 내려가므로 <b>모선</b>이에요. 돌리기 문제는 “어느 변이 축인가”를 먼저 확인하고, 축에 수직인 변이 반지름이라는 것을 기억하세요.',
+   calc:'축이 된 변 = 높이 8 · 축에 수직인 변 = 반지름 6 · 빗변 = 모선 10', fig:'rotTri'},
+  {id:'ap2', stage:'4단계 · 시험 빈출 응용', type:'mc',
+   q:'원기둥의 전개도에서 옆면인 직사각형의 가로가 37.68cm, 세로가 10cm였어요. 이 원기둥의 밑면의 반지름은 몇 cm일까요? (원주율 3.14)', a:1,
+   opts:['3cm','6cm','12cm','18.84cm'],
+   why:'직사각형의 가로는 밑면의 둘레(37.68cm), 세로는 원기둥의 높이(10cm)예요. 둘레 = 2 × 3.14 × 반지름이므로 반지름 = 37.68 ÷ (2 × 3.14) = 37.68 ÷ 6.28 = 6cm. 둘레를 구할 때처럼 곱하지 말고 거꾸로 <b>나누기</b>해야 해요. 3.14로만 나눈 12cm는 반지름이 아니라 지름입니다.',
+   calc:'37.68 ÷ (2 × 3.14) = 37.68 ÷ 6.28 = 6', fig:'netCyl'},
+  {id:'ap3', stage:'4단계 · 시험 빈출 응용', type:'mc',
+   q:'원기둥, 원뿔, 구에 대한 설명으로 옳지 않은 것은?', a:2,
+   opts:['원기둥과 원뿔은 밑면이 원 모양이다.','원기둥과 구는 꼭짓점이 없다.','원뿔과 구는 옆면이 부채꼴 모양이다.','세 도형 모두 단면이 원이 되는 방향이 있다.'],
+   why:'옆면이 부채꼴인 것은 <b>원뿔</b>뿐이에요. 구는 평평한 면이 하나도 없어서 밑면도 옆면도 없습니다. ① 원기둥의 밑면은 합동인 원 2개, 원뿔의 밑면은 원 1개라 맞고, ② 원기둥과 구는 뾰족한 점이 없어 맞아요. ④도 맞아요 — 원기둥과 원뿔을 밑면과 평행하게 자르면 원, 구는 어느 방향으로 잘라도 원이 나옵니다.',
+   calc:null},
+  {id:'ap4', stage:'4단계 · 시험 빈출 응용', type:'mc',
+   q:'밑면의 반지름이 2cm, 높이가 5cm인 원기둥의 겉넓이는 몇 cm²일까요? (원주율 3.14)', a:2,
+   opts:['62.8cm²','75.36cm²','87.92cm²','100.48cm²'],
+   why:'겉넓이 = <b>두 밑면의 넓이 + 옆넓이</b>. 밑넓이는 3.14 × 2 × 2 = 12.56cm²이고 이런 밑면이 위아래로 2개라서 12.56 × 2 = 25.12cm². 옆넓이는 2 × 3.14 × 2 × 5 = 62.8cm². 두 값을 더하면 25.12 + 62.8 = 87.92cm²입니다. 밑면을 하나만 더한 75.36cm², 옆넓이만 구한 62.8cm²가 함정이에요.',
+   calc:'밑넓이 3.14 × 2 × 2 = 12.56 → 12.56 × 2 = 25.12 · 옆넓이 2 × 3.14 × 2 × 5 = 62.8 · 25.12 + 62.8 = 87.92'}
+];
+
+const TOTAL = QS.length;
+const KEY = 'qm:q:';
+const SKEY = 'qm:session';
+
+function stored(id){
+  try{ return JSON.parse(localStorage.getItem(KEY+id) || 'null'); }catch(e){ return null; }
+}
+function save(id, val){
+  try{ localStorage.setItem(KEY+id, JSON.stringify(val)); }catch(e){}
+}
+function answeredCount(){ return QS.filter(q=>stored(q.id)).length; }
+function wrongList(){ return QS.filter(q=>{ const v=stored(q.id); return v && !v.ok; }); }
+
+const state = { mode:'all', session:QS.slice(), idx:0, revealed:false, pick:null, done:false, tab:'concept' };
+
+function firstUnanswered(){
+  const i = state.session.findIndex(q=>!stored(q.id));
+  return i < 0 ? state.session.length : i;
+}
+function startSession(mode){
+  state.mode = mode;
+  state.session = mode === 'wrong' ? wrongList() : QS.slice();
+  state.idx = mode === 'wrong' ? 0 : firstUnanswered();
+  state.revealed = false; state.pick = null;
+  state.done = state.session.length === 0;
+  if(state.idx >= state.session.length){ state.idx = state.session.length; state.done = true; }
+}
+
+/* ---------------- 화면 ---------------- */
+const $ = s => document.querySelector(s);
+function pill(){
+  $('#pillCount').textContent = answeredCount() + '/' + TOTAL;
+  renderStages();
+}
+function stageGroups(){
+  const out = [];
+  QS.forEach(q=>{
+    const parts = q.stage.split('·');
+    const key = parts[0].trim();
+    let g = out.find(x=>x.key === key);
+    if(!g){ g = {key:key, label:(parts[1]||'').trim(), items:[]}; out.push(g); }
+    g.items.push(q);
+  });
+  return out;
+}
+function renderStages(){
+  const box = document.getElementById('stageStrip');
+  if(!box) return;
+  box.innerHTML = stageGroups().map(g=>{
+    const done = g.items.filter(q=>stored(q.id)).length;
+    const digit = g.key.replace('단계','');
+    return `<div class="stagechip${done===g.items.length?' done':''}"><i>${digit}</i><span>${g.label}</span><b>${done}/${g.items.length}</b></div>`;
+  }).join('');
+}
+function showTab(tab){
+  state.tab = tab;
+  document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on', s.id === 'view-'+tab));
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected', b.dataset.tab === tab ? 'true':'false'));
+  if(tab === 'quiz') renderQuiz();
+  if(tab === 'wrong') renderWrong();
+  window.scrollTo({top:0, behavior:'smooth'});
+  try{ sessionStorage.setItem(SKEY, tab); }catch(e){}
+}
+
+function optLabel(i, type){
+  if(type === 'ox') return i === 0 ? 'O' : 'X';
+  return ['①','②','③','④'][i] || String(i+1);
+}
+
+function renderQuiz(){
+  const box = $('#quizCard');
+  if(state.done || state.idx >= state.session.length){ return renderResult(box); }
+  const q = state.session[state.idx];
+  const prev = stored(q.id);
+  const revealed = state.revealed;
+  const pick = state.pick;
+
+  const opts = (q.type === 'ox') ? ['O','X'] : q.opts;
+  let html = `<div class="qmeta"><span class="stage">${q.stage}</span><span>${state.idx+1} / ${state.session.length}문제</span><span style="margin-left:auto">${state.mode==='wrong'?'오답 다시 풀기':'전체 풀기'}</span></div>
+  <div class="qbar"><i style="width:${Math.round((state.idx + (revealed?1:0))/state.session.length*100)}%"></i></div>
+  <p class="qtext">${q.q}</p>`;
+  if(q.fig && S[q.fig]) html += `<div class="qfig">${S[q.fig]}</div>`;
+  html += `<div class="opts" role="group">`;
+  opts.forEach((o,i)=>{
+    let cls = 'opt' + (q.type==='ox'?' ox':'');
+    let mark = '';
+    if(revealed){
+      if(i === q.a){ cls += ' ok'; mark = '정답'; }
+      else if(i === pick){ cls += ' no'; mark = '내 답'; }
+    }
+    html += `<button class="${cls}" data-opt="${i}" ${revealed?'disabled':''}>
+      ${q.type==='ox' ? '' : '<span class="mk">'+optLabel(i)+'</span>'}
+      <span class="txt">${o}</span>${mark?'<span class="mark">'+mark+'</span>':''}</button>`;
+  });
+  html += `</div>`;
+
+  if(revealed){
+    const ok = pick === q.a;
+    html += `<div class="fb ${ok?'ok':'no'}">
+      <div class="verdict">${ok?'⭕ 정답이에요!':'❌ 아쉬워요 · 정답은 '+optLabel(q.a,q.type)}</div>
+      <div class="why">${q.why}${q.calc?`<span class="calc">${q.calc}</span>`:''}</div>
+    </div>`;
+    const last = state.idx === state.session.length - 1;
+    html += `<button class="btn" id="nextBtn">${last ? '결과 보기' : '다음 문제 →'}</button>`;
+  } else {
+    html += `<p class="qhint">보기를 고르면 바로 정답과 해설이 나와요</p>`;
+  }
+  if(prev && !revealed){
+    html += `<p class="sub" style="text-align:center;margin-top:10px">이 문제는 이미 풀었어요 · ${prev.ok?'정답':'오답'} 기록됨</p>`;
+  }
+  box.innerHTML = html;
+
+  box.querySelectorAll('[data-opt]').forEach(b=>{
+    b.addEventListener('click', ()=>answer(Number(b.dataset.opt)));
+  });
+  const nb = $('#nextBtn');
+  if(nb) nb.addEventListener('click', next);
+}
+
+function answer(i){
+  if(state.revealed) return;
+  const q = state.session[state.idx];
+  const ok = i === q.a;
+  const before = stored(q.id);
+  save(q.id, {pick:i, ok:ok, tries:((before&&before.tries)||0)+1, at:Date.now()});
+  state.pick = i; state.revealed = true;
+  pill();
+  renderQuiz();
+  if(state.tab === 'wrong' && ok) { /* 오답 목록은 다음 렌더에서 갱신 */ }
+}
+
+function next(){
+  state.revealed = false; state.pick = null;
+  state.idx += 1;
+  if(state.idx >= state.session.length){ state.done = true; }
+  renderQuiz();
+}
+
+function renderResult(box){
+  const session = state.session;
+  if(session.length === 0){
+    box.innerHTML = `<div class="empty"><span class="big">🎉</span>틀린 문제가 없어요.<br>오답 노트가 깨끗합니다!</div>
+      <button class="btn ghost" id="allBtn">전체 문제 다시 보기</button>`;
+    $('#allBtn').addEventListener('click', ()=>{ startSession('all'); state.idx = 0; state.done = false; renderQuiz(); });
+    return;
+  }
+  const results = session.map(q=>({q, v:stored(q.id)}));
+  const correct = results.filter(r=>r.v && r.v.ok).length;
+  const pct = Math.round(correct / session.length * 100);
+  const stamps = results.map(r=>`<span class="stamp ${r.v&&r.v.ok?'ok':'no'}">${r.v&&r.v.ok?'✓':'✕'}</span>`).join('');
+  const wrongNow = wrongList();
+
+  box.innerHTML = `
+    <div class="scorebox">
+      <div class="scorebig">${correct}<small> / ${session.length}</small></div>
+      <div class="scoreline">${state.mode==='wrong'?'오답 다시 풀기 결과':'이번 풀이 결과'} · 정답률 ${pct}%</div>
+      <div class="stampline">${stamps}</div>
+    </div>
+    <p class="qtext" style="text-align:center;margin:16px 0 4px;font-size:15px">${pct===100?'완벽해요! 시험 준비 끝 🎉':pct>=80?'아주 좋아요. 틀린 것만 확인하면 돼요!':'틀린 문제를 한 번 더 풀어 봐요.'}</p>
+    <div class="row2" style="margin-top:16px">
+      <button class="btn ghost" id="againWrong" ${wrongNow.length?'':'disabled'}>틀린 ${wrongNow.length}개 다시 풀기</button>
+      <button class="btn" id="againAll">처음부터 다시</button>
+    </div>`;
+  $('#againAll').addEventListener('click', ()=>{ startSession('all'); state.idx=0; state.done=false; renderQuiz(); });
+  const aw = $('#againWrong');
+  if(aw) aw.addEventListener('click', ()=>{ startSession('wrong'); state.done = state.session.length===0; renderQuiz(); });
+}
+
+function renderWrong(){
+  const card = $('#wrongCard');
+  const wrong = wrongList();
+  $('#wrongHint').textContent = wrong.length ? wrong.length + '문제 남음' : '깨끗함';
+  if(!wrong.length){
+    card.innerHTML = `<div class="empty"><span class="big">✨</span>아직 틀린 문제가 없어요.<br>문제 탭에서 ${TOTAL}문제를 풀어 보세요.</div>
+      <button class="btn" id="goQuiz">문제 풀러 가기</button>`;
+    $('#goQuiz').addEventListener('click', ()=>showTab('quiz'));
+  } else {
+    card.innerHTML = wrong.map((q,i)=>{
+      const v = stored(q.id);
+      const my = q.type==='ox' ? (v.pick===0?'O':'X') : (optLabel(v.pick, q.type)+' '+q.opts[v.pick]);
+      const right = q.type==='ox' ? (q.a===0?'O':'X') : (optLabel(q.a,q.type)+' '+q.opts[q.a]);
+      return `<div class="wrongitem">
+        <div class="wq">${QS.indexOf(q)+1}. ${q.q}</div>
+        <div class="wa">내 답 <s>${my}</s> · 정답 <b>${right}</b></div>
+        <div class="wa" style="margin-top:5px;color:var(--ink)">${q.why}${q.calc?' <span class="calc" style="display:block;margin-top:4px">'+q.calc+'</span>':''}</div>
+      </div>`;
+    }).join('') + `<button class="btn" id="retry">틀린 문제만 다시 풀기</button>`;
+    $('#retry').addEventListener('click', ()=>{ startSession('wrong'); showTab('quiz'); });
+  }
+
+  const rc = $('#resetCard');
+  const done = answeredCount();
+  rc.innerHTML = `<div style="font-size:13px;color:var(--muted)">지금까지 <b style="color:var(--ink)">${done}문제</b>를 풀었어요. 기록은 이 기기에 저장돼 앱을 닫아도 남아 있습니다.</div>
+    <button class="btn ghost" id="resetBtn" style="margin-top:12px">기록 지우고 처음부터</button>
+    <div id="confirmBox" style="display:none;margin-top:10px">
+      <div style="font-size:13px;margin-bottom:8px">정말 모든 풀이 기록을 지울까요? 되돌릴 수 없어요.</div>
+      <div class="row2"><button class="btn ghost" id="cancelReset">취소</button><button class="btn" id="doReset">지우기</button></div>
+    </div>`;
+  $('#resetBtn').addEventListener('click', ()=>{ $('#confirmBox').style.display='block'; $('#resetBtn').style.display='none'; });
+  $('#cancelReset').addEventListener('click', ()=>{ $('#confirmBox').style.display='none'; $('#resetBtn').style.display='block'; });
+  $('#doReset').addEventListener('click', ()=>{
+    QS.forEach(q=>{ try{ localStorage.removeItem(KEY+q.id); }catch(e){} });
+    state.done=false; state.revealed=false; state.pick=null;
+    startSession('all'); state.idx = 0; state.done = false;
+    pill(); renderWrong(); renderQuiz();
+  });
+}
+
+/* ---------------- 시작 ---------------- */
+document.querySelectorAll('nav.tabs button').forEach(b=>{
+  b.addEventListener('click', ()=>showTab(b.dataset.tab));
+});
+const goTop = document.getElementById('goQuizTop');
+if(goTop) goTop.addEventListener('click', ()=>{ startSession('all'); state.done = state.session.length === 0; showTab('quiz'); });
+const goBottom = document.getElementById('goQuizBottom');
+if(goBottom) goBottom.addEventListener('click', ()=>{ startSession('all'); state.done = state.session.length === 0; showTab('quiz'); });
+const hd = document.querySelector('header.top');
+window.addEventListener('scroll', ()=>{ hd.classList.toggle('stuck', window.scrollY > 6); }, {passive:true});
+pill();
+startSession('all');
+let savedTab = 'concept';
+try{ savedTab = sessionStorage.getItem(SKEY) || 'concept'; }catch(e){}
+showTab(savedTab === 'quiz' ? 'quiz' : savedTab === 'wrong' ? 'wrong' : 'concept');
+</script>
+</body>
+</html>
